@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>ORBAFF — Administration</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --primary: #1a1a2e;
+  --accent: #4f46e5;
+  --accent2: #7c3aed;
+  --gold: #d4af37;
+  --surface: #ffffff;
+  --surface2: #f8f7ff;
+  --border: #e8e6f0;
+  --text: #1a1a2e;
+  --text2: #6b7280;
+  --success: #059669;
+  --danger: #dc2626;
+  --warning: #d97706;
+  --sidebar-w: 240px;
+  --radius: 12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--surface2);color:var(--text);min-height:100vh;display:flex}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-w);background:var(--primary);min-height:100vh;display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;z-index:100;transition:.3s}
+.sidebar-logo{padding:1.5rem 1.25rem 1rem;border-bottom:1px solid rgba(255,255,255,.08)}
+.sidebar-logo h1{font-family:'Playfair Display',serif;color:#fff;font-size:18px;font-weight:600;line-height:1.2}
+.sidebar-logo p{color:rgba(255,255,255,.45);font-size:11px;margin-top:3px;font-weight:300}
+.sidebar-nav{padding:.75rem 0;flex:1;overflow-y:auto}
+.nav-section{padding:.5rem 1rem .25rem;font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.1em;color:rgba(255,255,255,.25)}
+.nav-item{display:flex;align-items:center;gap:10px;padding:.6rem 1.25rem;cursor:pointer;color:rgba(255,255,255,.6);font-size:13.5px;font-weight:400;transition:.15s;border-left:3px solid transparent;text-decoration:none}
+.nav-item:hover{color:#fff;background:rgba(255,255,255,.06)}
+.nav-item.active{color:#fff;background:rgba(79,70,229,.25);border-left-color:var(--accent)}
+.nav-item .icon{width:18px;height:18px;opacity:.7;flex-shrink:0}
+.nav-item.active .icon{opacity:1}
+.sidebar-footer{padding:1rem 1.25rem;border-top:1px solid rgba(255,255,255,.08)}
+.sidebar-footer p{color:rgba(255,255,255,.3);font-size:11px}
+
+/* MAIN */
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:#fff;border-bottom:1px solid var(--border);padding:.875rem 1.75rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.topbar-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:600;color:var(--primary)}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.badge-live{background:#ecfdf5;color:#065f46;font-size:11px;font-weight:500;padding:4px 10px;border-radius:99px;display:flex;align-items:center;gap:5px}
+.badge-live::before{content:'';width:6px;height:6px;border-radius:50%;background:#10b981;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+.content{padding:1.75rem;flex:1}
+
+/* SECTIONS */
+.section{display:none}
+.section.active{display:block}
+
+/* STATS GRID */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:1.75rem}
+.stat-card{background:#fff;border-radius:var(--radius);padding:1.1rem 1.25rem;border:1px solid var(--border);position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.stat-card.purple::before{background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.stat-card.gold::before{background:linear-gradient(90deg,var(--gold),#f59e0b)}
+.stat-card.green::before{background:linear-gradient(90deg,#059669,#34d399)}
+.stat-card.blue::before{background:linear-gradient(90deg,#0ea5e9,#38bdf8)}
+.stat-card.rose::before{background:linear-gradient(90deg,#e11d48,#fb7185)}
+.stat-label{font-size:11.5px;color:var(--text2);font-weight:500;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.stat-value{font-size:26px;font-weight:500;color:var(--primary);font-family:'Playfair Display',serif}
+.stat-sub{font-size:11px;color:var(--text2);margin-top:3px}
+
+/* CARDS */
+.card{background:#fff;border-radius:var(--radius);border:1px solid var(--border);overflow:hidden;margin-bottom:1.25rem}
+.card-header{padding:1rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.card-title{font-size:15px;font-weight:500;color:var(--primary)}
+.card-body{padding:1.25rem}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;font-size:13px;font-weight:500;border-radius:8px;cursor:pointer;border:none;transition:.15s;font-family:'DM Sans',sans-serif}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#4338ca}
+.btn-danger{background:#fef2f2;color:var(--danger);border:1px solid #fecaca}
+.btn-danger:hover{background:#fee2e2}
+.btn-edit{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}
+.btn-edit:hover{background:#dbeafe}
+.btn-outline{background:#fff;color:var(--text2);border:1px solid var(--border)}
+.btn-outline:hover{background:var(--surface2)}
+.btn-sm{padding:5px 11px;font-size:12px}
+
+/* TABLE */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;padding:10px 12px;font-size:11px;font-weight:500;color:var(--text2);border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid #f3f4f6;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafafa}
+
+/* BADGES */
+.badge{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11.5px;font-weight:500}
+.badge-membre{background:#ede9fe;color:#5b21b6}
+.badge-present{background:#d1fae5;color:#065f46}
+.badge-absent{background:#fee2e2;color:#991b1b}
+.badge-dime{background:#fef3c7;color:#92400e}
+.badge-offrande{background:#d1fae5;color:#065f46}
+.badge-don{background:#dbeafe;color:#1e40af}
+.badge-h{background:#eff6ff;color:#1d4ed8}
+.badge-f{background:#fdf2f8;color:#9d174d}
+
+/* FORMS */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:16px;width:90%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal-header{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:600;color:var(--primary)}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--text2);width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:6px}
+.modal-close:hover{background:var(--surface2)}
+.modal-body{padding:1.5rem}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid.col1{grid-template-columns:1fr}
+@media(max-width:480px){.form-grid{grid-template-columns:1fr}}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group label{font-size:12px;font-weight:500;color:var(--text2)}
+.form-group input,.form-group select,.form-group textarea{padding:9px 12px;border:1px solid var(--border);border-radius:8px;font-size:13.5px;font-family:'DM Sans',sans-serif;color:var(--text);background:#fff;transition:.15s;outline:none}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,70,229,.1)}
+.form-group textarea{resize:vertical;min-height:80px}
+.modal-footer{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;justify-content:flex-end;gap:8px}
+
+/* SEARCH */
+.search-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.search-input{padding:7px 12px;border:1px solid var(--border);border-radius:8px;font-size:13px;font-family:'DM Sans',sans-serif;width:220px;outline:none}
+.search-input:focus{border-color:var(--accent)}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;padding:12px 20px;border-radius:10px;font-size:13.5px;font-weight:500;z-index:999;transform:translateY(80px);opacity:0;transition:.3s;max-width:320px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{background:#d1fae5;color:#065f46;border:1px solid #6ee7b7}
+.toast.error{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:3rem 1rem;color:var(--text2)}
+.empty svg{margin:0 auto 12px;display:block;opacity:.3}
+.empty p{font-size:14px}
+
+/* AVATAR */
+.avatar{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;flex-shrink:0}
+.av-purple{background:#ede9fe;color:#5b21b6}
+.av-blue{background:#dbeafe;color:#1e40af}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .topbar{padding:.75rem 1rem}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <h1>ORBAFF</h1>
+    <p>Système de gestion</p>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section">Principal</div>
+    <a class="nav-item active" onclick="navigate('dashboard',this)">
+      <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      Tableau de bord
+    </a>
+    <div class="nav-section">Registres</div>
+    <a class="nav-item" onclick="navigate('membres',this)">
+      <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0"/></svg>
+      Membres
+    </a>
+    <a class="nav-item" onclick="navigate('baptemes',this)">
+      <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+      Baptêmes
+    </a>
+    <a class="nav-item" onclick="navigate('mariages',this)">
+      <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+      Mariages
+    </a>
+    <a class="nav-item" onclick="navigate('consecrations',this)">
+      <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+      Consécrations
+    </a>
+    <div class="nav-section">Finances</div>
+    <a class="nav-item" onclick="navigate('cotisations',this)">
+      <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+      Cotisations
+    </a>
+    <div class="nav-section">Activités</div>
+    <a class="nav-item" onclick="navigate('presences',this)">
+      <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+      Présences
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <p>ORBAFF v1.0 · 2025</p>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title">Tableau de bord</div>
+    <div class="topbar-right">
+      <div class="badge-live">Connecté</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div class="section active" id="sec-dashboard">
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card purple"><div class="stat-label">Total membres</div><div class="stat-value" id="st-membres">—</div></div>
+        <div class="stat-card gold"><div class="stat-label">Baptêmes</div><div class="stat-value" id="st-baptemes">—</div></div>
+        <div class="stat-card rose"><div class="stat-label">Mariages</div><div class="stat-value" id="st-mariages">—</div></div>
+        <div class="stat-card green"><div class="stat-label">Cotisations (FCFA)</div><div class="stat-value" id="st-cotisations">—</div></div>
+        <div class="stat-card blue"><div class="stat-label">Hommes</div><div class="stat-value" id="st-hommes">—</div></div>
+        <div class="stat-card purple"><div class="stat-label">Femmes</div><div class="stat-value" id="st-femmes">—</div></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">Membres récents</span></div>
+        <div class="card-body">
+          <div class="table-wrap"><table id="dash-membres-table">
+            <thead><tr><th>Nom complet</th><th>Sexe</th><th>Téléphone</th><th>Statut</th></tr></thead>
+            <tbody id="dash-membres-body"></tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MEMBRES -->
+    <div class="section" id="sec-membres">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Registre des membres</span>
+          <div class="search-bar">
+            <input class="search-input" id="search-membres" placeholder="Rechercher..." oninput="filterTable('membres-body',this.value)"/>
+            <button class="btn btn-primary" onclick="resetMembreModal();openModal('modal-membre')">+ Ajouter</button>
+          </div>
+        </div>
+        <div class="card-body" style="padding:0">
+          <div class="table-wrap"><table>
+            <thead><tr><th>ID</th><th>Nom complet</th><th>Sexe</th><th>Téléphone</th><th>Adresse</th><th>Statut</th><th>Total versé</th><th>Actions</th></tr></thead>
+            <tbody id="membres-body"></tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BAPTEMES -->
+    <div class="section" id="sec-baptemes">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Registre des baptêmes</span>
+          <button class="btn btn-primary" onclick="openModal('modal-bapteme')">+ Ajouter</button>
+        </div>
+        <div class="card-body" style="padding:0">
+          <div class="table-wrap"><table>
+            <thead><tr><th>ID</th><th>Membre</th><th>Date</th><th>Lieu</th><th>Pasteur</th><th>Actions</th></tr></thead>
+            <tbody id="baptemes-body"></tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MARIAGES -->
+    <div class="section" id="sec-mariages">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Registre des mariages</span>
+          <button class="btn btn-primary" onclick="openModal('modal-mariage')">+ Ajouter</button>
+        </div>
+        <div class="card-body" style="padding:0">
+          <div class="table-wrap"><table>
+            <thead><tr><th>ID</th><th>Époux</th><th>Épouse</th><th>Date</th><th>Lieu</th><th>Pasteur</th><th>Actions</th></tr></thead>
+            <tbody id="mariages-body"></tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONSECRATIONS -->
+    <div class="section" id="sec-consecrations">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Consécrations de bébés</span>
+          <button class="btn btn-primary" onclick="openModal('modal-consecration')">+ Ajouter</button>
+        </div>
+        <div class="card-body" style="padding:0">
+          <div class="table-wrap"><table>
+            <thead><tr><th>ID</th><th>Bébé</th><th>Naissance</th><th>Consécration</th><th>Père</th><th>Mère</th><th>Pasteur</th><th>Actions</th></tr></thead>
+            <tbody id="consecrations-body"></tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COTISATIONS -->
+    <div class="section" id="sec-cotisations">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Registre des cotisations</span>
+          <button class="btn btn-primary" onclick="resetCotModal();openModal('modal-cotisation')">+ Ajouter</button>
+        </div>
+        <div class="card-body" style="padding:0">
+          <div class="table-wrap"><table>
+            <thead><tr><th>ID</th><th>Membre</th><th>Montant (FCFA)</th><th>Date</th><th>Type</th><th>Mode</th><th>Actions</th></tr></thead>
+            <tbody id="cotisations-body"></tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PRESENCES -->
+    <div class="section" id="sec-presences">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Registre des présences</span>
+          <button class="btn btn-primary" onclick="openModal('modal-presence')">+ Ajouter</button>
+        </div>
+        <div class="card-body" style="padding:0">
+          <div class="table-wrap"><table>
+            <thead><tr><th>ID</th><th>Membre</th><th>Événement</th><th>Statut</th><th>Actions</th></tr></thead>
+            <tbody id="presences-body"></tbody>
+          </table></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<!-- ═══════════════ MODALS ═══════════════ -->
+
+<!-- MODAL MEMBRE -->
+<div class="modal-overlay" id="modal-membre">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-membre-title">Nouveau membre</span>
+      <button class="modal-close" onclick="closeModal('modal-membre')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="m-mode" value="add"/>
+      <div class="form-grid">
+        <div class="form-group"><label>ID personne *</label><input id="m-id" placeholder="ORB-PER-010"/></div>
+        <div class="form-group"><label>Statut</label>
+          <select id="m-statut"><option>Membre</option><option>Visiteur</option><option>Baptisé</option></select>
+        </div>
+        <div class="form-group"><label>Nom *</label><input id="m-nom" placeholder="KOUASSI"/></div>
+        <div class="form-group"><label>Prénoms *</label><input id="m-pre" placeholder="Jean Paul"/></div>
+        <div class="form-group"><label>Sexe</label>
+          <select id="m-sexe"><option value="M">Masculin</option><option value="F">Féminin</option></select>
+        </div>
+        <div class="form-group"><label>Date de naissance</label><input type="date" id="m-ddn"/></div>
+        <div class="form-group"><label>Téléphone</label><input id="m-tel" placeholder="0708000000"/></div>
+        <div class="form-group"><label>Email</label><input id="m-email" placeholder="email@gmail.com"/></div>
+      </div>
+      <div class="form-group" style="margin-top:14px"><label>Adresse</label><input id="m-adr" placeholder="Abidjan, Cocody"/></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-membre')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveMembre()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL BAPTEME -->
+<div class="modal-overlay" id="modal-bapteme">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-bapteme-title">Nouveau baptême</span>
+      <button class="modal-close" onclick="closeModal('modal-bapteme')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="b-mode" value="add"/>
+      <div class="form-grid">
+        <div class="form-group"><label>ID baptême *</label><input id="b-id" placeholder="ORB-BAP-003"/></div>
+        <div class="form-group"><label>ID personne *</label><input id="b-pid" placeholder="ORB-PER-001"/></div>
+        <div class="form-group"><label>Date du baptême</label><input type="date" id="b-date"/></div>
+        <div class="form-group"><label>Lieu</label><input id="b-lieu" placeholder="Temple Central ORBAFF"/></div>
+      </div>
+      <div class="form-group" style="margin-top:14px"><label>Pasteur célébrant</label><input id="b-past" placeholder="Pasteur YEBOUA Isaac"/></div>
+      <div class="form-group" style="margin-top:14px"><label>Observations</label><textarea id="b-obs" placeholder="Notes..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-bapteme')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveBapteme()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL MARIAGE -->
+<div class="modal-overlay" id="modal-mariage">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Nouveau mariage</span>
+      <button class="modal-close" onclick="closeModal('modal-mariage')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>ID mariage *</label><input id="mar-id" placeholder="ORB-MAR-002"/></div>
+        <div class="form-group"><label>Date du mariage</label><input type="date" id="mar-date"/></div>
+        <div class="form-group"><label>ID époux *</label><input id="mar-ep" placeholder="ORB-PER-001"/></div>
+        <div class="form-group"><label>ID épouse *</label><input id="mar-es" placeholder="ORB-PER-002"/></div>
+        <div class="form-group"><label>Lieu</label><input id="mar-lieu" placeholder="Temple Central ORBAFF"/></div>
+        <div class="form-group"><label>Pasteur</label><input id="mar-past" placeholder="Pasteur YEBOUA Isaac"/></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-mariage')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveMariage()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONSECRATION -->
+<div class="modal-overlay" id="modal-consecration">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Consécration de bébé</span>
+      <button class="modal-close" onclick="closeModal('modal-consecration')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>ID consécration *</label><input id="con-id" placeholder="ORB-CON-001"/></div>
+        <div class="form-group"><label>Nom du bébé *</label><input id="con-nom" placeholder="Prénom Nom"/></div>
+        <div class="form-group"><label>Date de naissance</label><input type="date" id="con-dn"/></div>
+        <div class="form-group"><label>Date de consécration</label><input type="date" id="con-dc"/></div>
+        <div class="form-group"><label>ID père</label><input id="con-pere" placeholder="ORB-PER-001"/></div>
+        <div class="form-group"><label>ID mère</label><input id="con-mere" placeholder="ORB-PER-002"/></div>
+        <div class="form-group"><label>Pasteur</label><input id="con-past" placeholder="Pasteur YEBOUA Isaac"/></div>
+        <div class="form-group"><label>Lieu</label><input id="con-lieu" placeholder="Temple Central"/></div>
+      </div>
+      <div class="form-group" style="margin-top:14px"><label>Observations</label><textarea id="con-obs"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-consecration')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveConsecration()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL COTISATION -->
+<div class="modal-overlay" id="modal-cotisation">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-cotisation-title">Nouvelle cotisation</span>
+      <button class="modal-close" onclick="closeModal('modal-cotisation')">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="cot-mode" value="add"/>
+      <div class="form-grid">
+        <div class="form-group"><label>ID cotisation *</label><input id="cot-id" placeholder="ORB-COT-004"/></div>
+        <div class="form-group"><label>ID personne *</label><input id="cot-pid" placeholder="ORB-PER-001"/></div>
+        <div class="form-group"><label>Montant (FCFA) *</label><input type="number" id="cot-mt" placeholder="5000"/></div>
+        <div class="form-group"><label>Date</label><input type="date" id="cot-date"/></div>
+        <div class="form-group"><label>Type</label>
+          <select id="cot-type"><option>Dîme</option><option>Offrande</option><option>Don</option><option>Collecte</option></select>
+        </div>
+        <div class="form-group"><label>Mode de paiement</label>
+          <select id="cot-pmode"><option>Espèces</option><option>Mobile Money</option><option>Virement</option><option>Chèque</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-cotisation')">Annuler</button>
+      <button class="btn btn-primary" onclick="saveCotisation()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PRESENCE -->
+<div class="modal-overlay" id="modal-presence">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Nouvelle présence</span>
+      <button class="modal-close" onclick="closeModal('modal-presence')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>ID présence *</label><input id="pr-id" placeholder="ORB-PRE-004"/></div>
+        <div class="form-group"><label>Statut</label>
+          <select id="pr-stat"><option>Présent</option><option>Absent</option></select>
+        </div>
+        <div class="form-group"><label>ID personne *</label><input id="pr-pid" placeholder="ORB-PER-001"/></div>
+        <div class="form-group"><label>ID événement *</label><input id="pr-eid" placeholder="ORB-EVT-001"/></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-presence')">Annuler</button>
+      <button class="btn btn-primary" onclick="savePresence()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '';
+
+// ─── Navigation ───────────────────────────────────────────
+const titles = {dashboard:'Tableau de bord',membres:'Membres',baptemes:'Baptêmes',mariages:'Mariages',consecrations:'Consécrations de bébés',cotisations:'Cotisations',presences:'Présences'};
+function navigate(page, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('sec-'+page).classList.add('active');
+  if(el) el.classList.add('active');
+  document.getElementById('page-title').textContent = titles[page] || page;
+  loadPage(page);
+}
+function loadPage(page) {
+  if(page==='dashboard') { loadStats(); loadDashMembers(); }
+  else if(page==='membres') loadMembers();
+  else if(page==='baptemes') loadBaptemes();
+  else if(page==='mariages') loadMariages();
+  else if(page==='consecrations') loadConsecrations();
+  else if(page==='cotisations') loadCotisations();
+  else if(page==='presences') loadPresences();
+}
+
+// ─── Toast ────────────────────────────────────────────────
+function toast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast '+type+' show';
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ─── Modals ───────────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+  m.addEventListener('click', e => { if(e.target===m) m.classList.remove('open'); });
+});
+
+// ─── Date format ─────────────────────────────────────────
+function fmt(d) { if(!d) return '—'; return new Date(d).toLocaleDateString('fr-FR'); }
+function fmtMoney(n) { return Number(n).toLocaleString('fr-FR')+' FCFA'; }
+
+// ─── Filter ───────────────────────────────────────────────
+function filterTable(tbodyId, q) {
+  const rows = document.querySelectorAll('#'+tbodyId+' tr');
+  rows.forEach(r => r.style.display = r.textContent.toLowerCase().includes(q.toLowerCase()) ? '' : 'none');
+}
+
+// ─── API helpers ─────────────────────────────────────────
+async function api(method, url, body) {
+  const opts = { method, headers:{'Content-Type':'application/json'} };
+  if(body) opts.body = JSON.stringify(body);
+  const r = await fetch(API+url, opts);
+  return r.json();
+}
+
+// ══════════════════════════════════════════════════════════
+//  STATS
+// ══════════════════════════════════════════════════════════
+async function loadStats() {
+  const d = await api('GET','/api/stats');
+  document.getElementById('st-membres').textContent = d.total_personnes || 0;
+  document.getElementById('st-baptemes').textContent = d.baptemes_enregistres || 0;
+  document.getElementById('st-mariages').textContent = d.mariages_enregistres || 0;
+  document.getElementById('st-cotisations').textContent = Number(d.total_cotisations_fcfa||0).toLocaleString('fr-FR');
+  document.getElementById('st-hommes').textContent = d.hommes || 0;
+  document.getElementById('st-femmes').textContent = d.femmes || 0;
+}
+async function loadDashMembers() {
+  const data = await api('GET','/api/membres');
+  const tbody = document.getElementById('dash-membres-body');
+  tbody.innerHTML = data.slice(0,8).map(m => `
+    <tr>
+      <td><div style="display:flex;align-items:center;gap:8px">
+        <div class="avatar av-purple">${(m.nom||'?')[0]}</div>
+        <span>${m.nom} ${m.prenoms}</span>
+      </div></td>
+      <td><span class="badge ${m.sexe==='M'?'badge-h':'badge-f'}">${m.sexe==='M'?'Homme':'Femme'}</span></td>
+      <td>${m.telephone||'—'}</td>
+      <td><span class="badge badge-membre">${m.statut}</span></td>
+    </tr>`).join('');
+}
+
+// ══════════════════════════════════════════════════════════
+//  MEMBRES
+// ══════════════════════════════════════════════════════════
+async function loadMembers() {
+  const data = await api('GET','/api/membres');
+  document.getElementById('membres-body').innerHTML = data.length ? data.map(m => `
+    <tr>
+      <td style="font-size:12px;color:var(--text2)">${m.id_personne}</td>
+      <td><div style="display:flex;align-items:center;gap:8px">
+        <div class="avatar av-purple">${(m.nom||'?')[0]}</div>
+        <span>${m.nom} ${m.prenoms}</span>
+      </div></td>
+      <td><span class="badge ${m.sexe==='M'?'badge-h':'badge-f'}">${m.sexe==='M'?'Homme':'Femme'}</span></td>
+      <td>${m.telephone||'—'}</td>
+      <td>${m.adresse||'—'}</td>
+      <td><span class="badge badge-membre">${m.statut}</span></td>
+      <td style="font-weight:500;color:var(--success)">${fmtMoney(m.total_cotisations)}</td>
+      <td>
+        <div style="display:flex;gap:5px">
+          <button class="btn btn-edit btn-sm" onclick="editMembre(${JSON.stringify(m).replace(/"/g,'&quot;')})">Éditer</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteMembre('${m.id_personne}')">Suppr.</button>
+        </div>
+      </td>
+    </tr>`).join('') : '<tr><td colspan="8" class="empty"><p>Aucun membre enregistré</p></td></tr>';
+}
+function resetMembreModal() {
+  document.getElementById('m-mode').value='add';
+  document.getElementById('modal-membre-title').textContent='Nouveau membre';
+  const idField=document.getElementById('m-id');
+  idField.value=''; idField.disabled=false; idField.removeAttribute('data-id');
+  ['m-nom','m-pre','m-ddn','m-tel','m-adr','m-email'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('m-sexe').selectedIndex=0;
+  document.getElementById('m-statut').selectedIndex=0;
+}
+async function saveMembre() {
+  const mode = document.getElementById('m-mode').value;
+  const idField = document.getElementById('m-id');
+  const id = idField.getAttribute('data-id') || idField.value.trim();
+  const nom = document.getElementById('m-nom').value.trim();
+  const pre = document.getElementById('m-pre').value.trim();
+  if(!id||!nom||!pre){toast('Remplis les champs obligatoires','error');return;}
+  const body = {
+    id_personne:id, nom, prenoms:pre,
+    sexe:document.getElementById('m-sexe').value,
+    date_naissance:document.getElementById('m-ddn').value||null,
+    telephone:document.getElementById('m-tel').value||null,
+    adresse:document.getElementById('m-adr').value||null,
+    statut:document.getElementById('m-statut').value,
+    email:document.getElementById('m-email').value||null
+  };
+  const url = mode==='edit' ? `/api/membres/${id}` : '/api/membres';
+  const method = mode==='edit' ? 'PUT' : 'POST';
+  const r = await api(method, url, body);
+  if(r.success){toast(r.message);closeModal('modal-membre');loadMembers();loadStats();}
+  else toast(r.error,'error');
+}
+function editMembre(m) {
+  document.getElementById('m-mode').value='edit';
+  document.getElementById('modal-membre-title').textContent='Modifier le membre';
+  const idField=document.getElementById('m-id');
+  idField.value=m.id_personne; idField.disabled=true; idField.setAttribute('data-id',m.id_personne);
+  document.getElementById('m-nom').value=m.nom||'';
+  document.getElementById('m-pre').value=m.prenoms||'';
+  document.getElementById('m-sexe').value=m.sexe||'M';
+  document.getElementById('m-ddn').value=m.date_naissance?m.date_naissance.split('T')[0]:'';
+  document.getElementById('m-tel').value=m.telephone||'';
+  document.getElementById('m-adr').value=m.adresse||'';
+  document.getElementById('m-statut').value=m.statut||'Membre';
+  document.getElementById('m-email').value=m.email||'';
+  openModal('modal-membre');
+}
+async function deleteMembre(id) {
+  if(!confirm('Supprimer ce membre ?')) return;
+  const r = await api('DELETE','/api/membres/'+id);
+  if(r.success){toast(r.message);loadMembers();loadStats();}
+  else toast(r.error,'error');
+}
+
+// ══════════════════════════════════════════════════════════
+//  BAPTEMES
+// ══════════════════════════════════════════════════════════
+async function loadBaptemes() {
+  const data = await api('GET','/api/baptemes');
+  document.getElementById('baptemes-body').innerHTML = data.length ? data.map(b => `
+    <tr>
+      <td style="font-size:12px;color:var(--text2)">${b.id_bapteme}</td>
+      <td>${b.nom_complet||b.id_personne||'—'}</td>
+      <td>${fmt(b.date_bapteme)}</td>
+      <td>${b.lieu||'—'}</td>
+      <td>${b.pasteur||'—'}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteBapteme('${b.id_bapteme}')">Suppr.</button></td>
+    </tr>`).join('') : '<tr><td colspan="6" class="empty"><p>Aucun baptême enregistré</p></td></tr>';
+}
+async function saveBapteme() {
+  const id=document.getElementById('b-id').value.trim(), pid=document.getElementById('b-pid').value.trim();
+  if(!id||!pid){toast('Remplis les champs obligatoires','error');return;}
+  const r = await api('POST','/api/baptemes',{id_bapteme:id,id_personne:pid,date_bapteme:document.getElementById('b-date').value||null,lieu:document.getElementById('b-lieu').value||null,pasteur:document.getElementById('b-past').value||null,observations:document.getElementById('b-obs').value||null});
+  if(r.success){toast(r.message);closeModal('modal-bapteme');loadBaptemes();loadStats();}
+  else toast(r.error,'error');
+}
+async function deleteBapteme(id) {
+  if(!confirm('Supprimer ce baptême ?')) return;
+  const r = await api('DELETE','/api/baptemes/'+id);
+  if(r.success){toast(r.message);loadBaptemes();} else toast(r.error,'error');
+}
+
+// ══════════════════════════════════════════════════════════
+//  MARIAGES
+// ══════════════════════════════════════════════════════════
+async function loadMariages() {
+  const data = await api('GET','/api/mariages');
+  document.getElementById('mariages-body').innerHTML = data.length ? data.map(m => `
+    <tr>
+      <td style="font-size:12px;color:var(--text2)">${m.id_mariage}</td>
+      <td>${m.nom_epoux||m.id_epoux||'—'}</td>
+      <td>${m.nom_epouse||m.id_epouse||'—'}</td>
+      <td>${fmt(m.date_mariage)}</td>
+      <td>${m.lieu||'—'}</td>
+      <td>${m.pasteur||'—'}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteMariage('${m.id_mariage}')">Suppr.</button></td>
+    </tr>`).join('') : '<tr><td colspan="7" class="empty"><p>Aucun mariage enregistré</p></td></tr>';
+}
+async function saveMariage() {
+  const id=document.getElementById('mar-id').value.trim();
+  if(!id){toast('Remplis les champs obligatoires','error');return;}
+  const r = await api('POST','/api/mariages',{id_mariage:id,id_epoux:document.getElementById('mar-ep').value||null,id_epouse:document.getElementById('mar-es').value||null,date_mariage:document.getElementById('mar-date').value||null,lieu:document.getElementById('mar-lieu').value||null,pasteur:document.getElementById('mar-past').value||null});
+  if(r.success){toast(r.message);closeModal('modal-mariage');loadMariages();loadStats();}
+  else toast(r.error,'error');
+}
+async function deleteMariage(id) {
+  if(!confirm('Supprimer ce mariage ?')) return;
+  const r = await api('DELETE','/api/mariages/'+id);
+  if(r.success){toast(r.message);loadMariages();} else toast(r.error,'error');
+}
+
+// ══════════════════════════════════════════════════════════
+//  CONSECRATIONS
+// ══════════════════════════════════════════════════════════
+async function loadConsecrations() {
+  const data = await api('GET','/api/consecrations');
+  document.getElementById('consecrations-body').innerHTML = data.length ? data.map(c => `
+    <tr>
+      <td style="font-size:12px;color:var(--text2)">${c.id_consecration}</td>
+      <td style="font-weight:500">${c.nom_bebe||'—'}</td>
+      <td>${fmt(c.date_naissance)}</td>
+      <td>${fmt(c.date_consecration)}</td>
+      <td>${c.nom_pere||'—'}</td>
+      <td>${c.nom_mere||'—'}</td>
+      <td>${c.pasteur||'—'}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteConsecration('${c.id_consecration}')">Suppr.</button></td>
+    </tr>`).join('') : '<tr><td colspan="8" class="empty"><p>Aucune consécration enregistrée</p></td></tr>';
+}
+async function saveConsecration() {
+  const id=document.getElementById('con-id').value.trim(), nom=document.getElementById('con-nom').value.trim();
+  if(!id||!nom){toast('Remplis les champs obligatoires','error');return;}
+  const r = await api('POST','/api/consecrations',{id_consecration:id,nom_bebe:nom,date_naissance:document.getElementById('con-dn').value||null,date_consecration:document.getElementById('con-dc').value||null,id_pere:document.getElementById('con-pere').value||null,id_mere:document.getElementById('con-mere').value||null,pasteur:document.getElementById('con-past').value||null,lieu:document.getElementById('con-lieu').value||null,observations:document.getElementById('con-obs').value||null});
+  if(r.success){toast(r.message);closeModal('modal-consecration');loadConsecrations();}
+  else toast(r.error,'error');
+}
+async function deleteConsecration(id) {
+  if(!confirm('Supprimer cette consécration ?')) return;
+  const r = await api('DELETE','/api/consecrations/'+id);
+  if(r.success){toast(r.message);loadConsecrations();} else toast(r.error,'error');
+}
+
+// ══════════════════════════════════════════════════════════
+//  COTISATIONS
+// ══════════════════════════════════════════════════════════
+async function loadCotisations() {
+  const data = await api('GET','/api/cotisations');
+  document.getElementById('cotisations-body').innerHTML = data.length ? data.map(c => `
+    <tr>
+      <td style="font-size:12px;color:var(--text2)">${c.id_cotisation}</td>
+      <td>${c.nom_complet||c.id_personne||'—'}</td>
+      <td style="font-weight:500;color:var(--success)">${fmtMoney(c.montant_fcfa)}</td>
+      <td>${fmt(c.date_cotisation)}</td>
+      <td><span class="badge badge-${(c.type_cotisation||'').toLowerCase().replace('î','i')}">${c.type_cotisation||'—'}</span></td>
+      <td>${c.mode_paiement||'—'}</td>
+      <td>
+        <div style="display:flex;gap:5px">
+          <button class="btn btn-edit btn-sm" onclick="editCotisation(${JSON.stringify(c).replace(/"/g,'&quot;')})">Éditer</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteCotisation('${c.id_cotisation}')">Suppr.</button>
+        </div>
+      </td>
+    </tr>`).join('') : '<tr><td colspan="7" class="empty"><p>Aucune cotisation enregistrée</p></td></tr>';
+}
+function resetCotModal() {
+  document.getElementById('cot-mode').value='add';
+  document.getElementById('modal-cotisation-title').textContent='Nouvelle cotisation';
+  const idField=document.getElementById('cot-id');
+  idField.value=''; idField.disabled=false; idField.removeAttribute('data-id');
+  ['cot-pid','cot-mt','cot-date'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('cot-type').selectedIndex=0;
+  document.getElementById('cot-pmode').selectedIndex=0;
+}
+async function saveCotisation() {
+  const editMode=document.getElementById('cot-mode').value;
+  const id=document.getElementById('cot-id').getAttribute('data-id')||document.getElementById('cot-id').value.trim();
+  const pid=document.getElementById('cot-pid').value.trim(), mt=document.getElementById('cot-mt').value;
+  if(!id||!pid||!mt){toast('Remplis les champs obligatoires','error');return;}
+  const body={id_cotisation:id,id_personne:pid,montant_fcfa:parseFloat(mt),date_cotisation:document.getElementById('cot-date').value||null,type_cotisation:document.getElementById('cot-type').value,mode_paiement:document.getElementById('cot-pmode').value};
+  const url=editMode==='edit'?`/api/cotisations/${id}`:'/api/cotisations';
+  const r=await api(editMode==='edit'?'PUT':'POST',url,body);
+  if(r.success){toast(r.message);closeModal('modal-cotisation');loadCotisations();loadStats();}
+  else toast(r.error,'error');
+}
+function editCotisation(c) {
+  document.getElementById('cot-mode').value='edit';
+  document.getElementById('modal-cotisation-title').textContent='Modifier la cotisation';
+  const idField=document.getElementById('cot-id');
+  idField.value=c.id_cotisation; idField.disabled=true; idField.setAttribute('data-id',c.id_cotisation);
+  document.getElementById('cot-pid').value=c.id_personne||'';
+  document.getElementById('cot-mt').value=c.montant_fcfa||'';
+  document.getElementById('cot-date').value=c.date_cotisation?c.date_cotisation.split('T')[0]:'';
+  document.getElementById('cot-type').value=c.type_cotisation||'Dîme';
+  document.getElementById('cot-pmode').value=c.mode_paiement||'Espèces';
+  openModal('modal-cotisation');
+}
+async function deleteCotisation(id) {
+  if(!confirm('Supprimer cette cotisation ?')) return;
+  const r=await api('DELETE','/api/cotisations/'+id);
+  if(r.success){toast(r.message);loadCotisations();loadStats();} else toast(r.error,'error');
+}
+
+// ══════════════════════════════════════════════════════════
+//  PRESENCES
+// ══════════════════════════════════════════════════════════
+async function loadPresences() {
+  const data = await api('GET','/api/presences');
+  document.getElementById('presences-body').innerHTML = data.length ? data.map(p => `
+    <tr>
+      <td style="font-size:12px;color:var(--text2)">${p.id_presence}</td>
+      <td>${p.nom_complet||p.id_personne||'—'}</td>
+      <td>${p.titre_evenement||p.id_evenement||'—'}</td>
+      <td><span class="badge ${p.statut==='Présent'?'badge-present':'badge-absent'}">${p.statut}</span></td>
+      <td><button class="btn btn-danger btn-sm" onclick="deletePresence('${p.id_presence}')">Suppr.</button></td>
+    </tr>`).join('') : '<tr><td colspan="5" class="empty"><p>Aucune présence enregistrée</p></td></tr>';
+}
+async function savePresence() {
+  const id=document.getElementById('pr-id').value.trim(), pid=document.getElementById('pr-pid').value.trim(), eid=document.getElementById('pr-eid').value.trim();
+  if(!id||!pid||!eid){toast('Remplis les champs obligatoires','error');return;}
+  const r=await api('POST','/api/presences',{id_presence:id,id_personne:pid,id_evenement:eid,statut:document.getElementById('pr-stat').value});
+  if(r.success){toast(r.message);closeModal('modal-presence');loadPresences();}
+  else toast(r.error,'error');
+}
+async function deletePresence(id) {
+  if(!confirm('Supprimer cette présence ?')) return;
+  const r=await api('DELETE','/api/presences/'+id);
+  if(r.success){toast(r.message);loadPresences();} else toast(r.error,'error');
+}
+
+// ─── Reset modals on open ────────────────────────────────
+document.getElementById('modal-membre').addEventListener('click', function(){});
+function resetMembreModal() {
+  document.getElementById('m-mode').value='add';
+  document.getElementById('modal-membre-title').textContent='Nouveau membre';
+  document.getElementById('m-id').disabled=false;
+  ['m-id','m-nom','m-pre','m-ddn','m-tel','m-adr','m-email'].forEach(id=>document.getElementById(id).value='');
+}
+
+// ─── Init ────────────────────────────────────────────────
+loadStats();
+loadDashMembers();
+</script>
+</body>
+</html>

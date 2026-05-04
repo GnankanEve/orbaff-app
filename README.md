@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # 🏛️ ORBAFF — Application de Gestion d'Église
 
 ## Prérequis
@@ -69,3 +70,6 @@ PORT=3000
    ```
    http://192.168.1.5:3000
    ```
+=======
+# orbaff-app
+>>>>>>> a4e24df59c06015d6bdc8892ebe0e002be4d5fb1
